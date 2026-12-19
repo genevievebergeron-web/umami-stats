@@ -56,3 +56,19 @@ test('write only with mode=write, bearer accepted', async () => {
   await call('?mode=write', { authorization: `Bearer ${SECRET}` });
   expect(mocks.runRetention).toHaveBeenCalledWith('tx', expect.objectContaining({ write: true }));
 });
+
+test('site=secr targets only the SECR website', async () => {
+  expect((await call(`?secret=${SECRET}&site=secr`)).status).toBe(200);
+  expect(mocks.runRetention).toHaveBeenCalledWith('tx', {
+    websiteId: 'ca963704-5f6c-4326-8828-8ee75e182afb',
+    write: false,
+    schema: null,
+  });
+});
+
+test('refuses an unknown site without touching the database', async () => {
+  for (const site of ['other', 'constructor', '__proto__', '']) {
+    expect((await call(`?secret=${SECRET}&site=${site}`)).status).toBe(400);
+  }
+  expect(mocks.runRetention).not.toHaveBeenCalled();
+});

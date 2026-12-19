@@ -1,9 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
 import prisma, { getSchema } from '@/lib/prisma';
-import { json, serverError, serviceUnavailable, unauthorized } from '@/lib/response';
-import { RETENTION_WEBSITE_ID, type RetentionExecutor, runRetention } from '@/lib/retention';
+import { badRequest, json, serverError, serviceUnavailable, unauthorized } from '@/lib/response';
+import { RETENTION_SITES, type RetentionExecutor, runRetention } from '@/lib/retention';
 
-// Scheduled purge of Régitex visit data older than 25 months.
+// Scheduled purge of visit data older than 25 months, one allowed site per call.
+// ?site=regitex (default) or ?site=secr. Any other value is refused.
 // Dry run by default (counts only). Deletes only with ?mode=write.
 // Secret: Authorization: Bearer <RETENTION_SECRET> (preferred) or ?secret=<RETENTION_SECRET>.
 
@@ -39,12 +40,19 @@ async function handler(request: Request) {
     return unauthorized();
   }
 
-  const write = new URL(request.url).searchParams.get('mode') === 'write';
+  const params = new URL(request.url).searchParams;
+  const write = params.get('mode') === 'write';
+  const site = params.get('site') ?? 'regitex';
+  const websiteId = Object.hasOwn(RETENTION_SITES, site) ? RETENTION_SITES[site] : null;
+
+  if (!websiteId) {
+    return badRequest({ message: `Unknown site ${site}.` });
+  }
 
   try {
     const result = await prisma.transaction(
       (tx: RetentionExecutor) =>
-        runRetention(tx, { websiteId: RETENTION_WEBSITE_ID, write, schema: getSchema() }),
+        runRetention(tx, { websiteId, write, schema: getSchema() }),
       { timeout: 300_000 },
     );
 

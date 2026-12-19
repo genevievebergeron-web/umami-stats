@@ -14,6 +14,13 @@ function executor() {
   };
 }
 
+test('accepts the SECR website', async () => {
+  const tx = { $queryRawUnsafe: async () => [{ count: 0 }], $executeRawUnsafe: async () => 0 };
+  await expect(
+    runRetention(tx, { websiteId: 'ca963704-5f6c-4326-8828-8ee75e182afb', write: false }),
+  ).resolves.toBeDefined();
+});
+
 test('refuses any other website', async () => {
   const tx = executor();
 

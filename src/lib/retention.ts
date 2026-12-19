@@ -7,8 +7,17 @@
 
 export const RETENTION_MONTHS = 25;
 
-// Régitex (regitex.com). The only website this purge may touch.
+// Régitex (regitex.com). Default site, used by the existing cron.
 export const RETENTION_WEBSITE_ID = '352a3bc1-e204-45e8-b23e-ec2bc50a2b3d';
+
+// SECR-AFPC (secr-afpc.ca). Enable its cron only once the SECR has agreed in writing.
+export const RETENTION_SECR_WEBSITE_ID = 'ca963704-5f6c-4326-8828-8ee75e182afb';
+
+// The only websites this purge may touch, by short name for the route's ?site= parameter.
+export const RETENTION_SITES: Record<string, string> = {
+  regitex: RETENTION_WEBSITE_ID,
+  secr: RETENTION_SECR_WEBSITE_ID,
+};
 
 const OLD = `website_id = $1::uuid and created_at < $2::timestamptz`;
 
@@ -55,7 +64,7 @@ export async function runRetention(
   tx: RetentionExecutor,
   { websiteId, write, schema }: { websiteId: string; write: boolean; schema?: string | null },
 ) {
-  if (websiteId !== RETENTION_WEBSITE_ID) {
+  if (!Object.values(RETENTION_SITES).includes(websiteId)) {
     throw new Error(`Retention refused for website ${websiteId}.`);
   }
 
