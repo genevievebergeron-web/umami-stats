@@ -1,6 +1,8 @@
-// Sites for which only the country is kept: region and city are dropped at collection.
+import { COUNTRY_ONLY_WEBSITES } from './retention';
+
+// Region and city are dropped at collection for country-only sites:
 // genevievebergeron.ca (decision of 2026-12-20, privacy policy). Régitex keeps full precision.
-export const COUNTRY_ONLY_WEBSITES = new Set(['115d7df9-da81-4dda-ab6f-aefd3104030c']);
+export { COUNTRY_ONLY_WEBSITES };
 
 export function applyGeoPrecision<T extends { region?: string; city?: string }>(
   websiteId: string | undefined,

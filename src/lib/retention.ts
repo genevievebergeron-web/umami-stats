@@ -1,5 +1,3 @@
-import { COUNTRY_ONLY_WEBSITES } from './geo-precision';
-
 // Visit-data retention for a single website. No imports so the SQL can be
 // exercised directly against Postgres (see scripts/test-retention.sh).
 //
@@ -17,6 +15,10 @@ export const RETENTION_SECR_WEBSITE_ID = 'ca963704-5f6c-4326-8828-8ee75e182afb';
 
 // genevievebergeron.ca. Own site, 25 months like Régitex (decision of 2026-12-20).
 export const RETENTION_GB_WEBSITE_ID = '115d7df9-da81-4dda-ab6f-aefd3104030c';
+
+// Sites for which only the country is kept (see geo-precision.ts). Kept here so this
+// file stays import-free for scripts/test-retention.sh.
+export const COUNTRY_ONLY_WEBSITES = new Set([RETENTION_GB_WEBSITE_ID]);
 
 // The only websites this purge may touch, by short name for the route's ?site= parameter.
 export const RETENTION_SITES: Record<string, string> = {
