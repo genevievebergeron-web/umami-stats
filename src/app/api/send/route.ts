@@ -5,6 +5,7 @@ import clickhouse from '@/lib/clickhouse';
 import { CACHE_TOKEN_TYPE, COLLECTION_TYPE, EVENT_TYPE } from '@/lib/constants';
 import { getSalt, hash, secret, uuid } from '@/lib/crypto';
 import { getClientInfo, hasBlockedIp } from '@/lib/detect';
+import { applyGeoPrecision } from '@/lib/geo-precision';
 import { createToken, parseToken } from '@/lib/jwt';
 import { fetchWebsite } from '@/lib/load';
 import { parseRequest } from '@/lib/request';
@@ -12,6 +13,7 @@ import { badRequest, forbidden, json, serverError } from '@/lib/response';
 import { anyObjectParam, urlOrPathParam } from '@/lib/schema';
 import { safeDecodeURI, safeDecodeURIComponent } from '@/lib/url';
 import { createSession, saveEvent, saveSessionData, saveSessionLink, updateSession } from '@/queries/sql';
+
 
 interface Cache {
   websiteId: string;
@@ -133,9 +135,9 @@ export async function POST(request: Request) {
     let sessionLinkId = cache?.sessionLinkId;
 
     // Client info
-    const { ip, userAgent, device, browser, os, country, region, city } = await getClientInfo(
-      request,
-      payload,
+    const { ip, userAgent, device, browser, os, country, region, city } = applyGeoPrecision(
+      sourceId,
+      await getClientInfo(request, payload),
     );
 
     // Bot check

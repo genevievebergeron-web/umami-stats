@@ -88,3 +88,17 @@ test('write mode deletes, session last', async () => {
   expect(queries.every(q => q.startsWith('with d as (delete from '))).toBe(true);
   expect(queries.at(-1)).toContain('delete from session where');
 });
+
+test('country-only site: region and city are cleared, Régitex untouched', async () => {
+  const gb = executor();
+  const r = await runRetention(gb, { websiteId: '115d7df9-da81-4dda-ab6f-aefd3104030c', write: true });
+  const last = gb.$queryRawUnsafe.mock.calls.at(-1);
+  expect(last[0]).toContain('update session set region = null, city = null');
+  expect(last[1]).toBe('115d7df9-da81-4dda-ab6f-aefd3104030c');
+  expect(r.counts.session_geo_cleared).toBe(3);
+
+  const rx = executor();
+  const r2 = await runRetention(rx, { websiteId: RETENTION_WEBSITE_ID, write: true });
+  expect(rx.$queryRawUnsafe.mock.calls.some(([q]) => String(q).includes('city = null'))).toBe(false);
+  expect(r2.counts.session_geo_cleared).toBeUndefined();
+});

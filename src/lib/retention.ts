@@ -1,3 +1,5 @@
+import { COUNTRY_ONLY_WEBSITES } from './geo-precision';
+
 // Visit-data retention for a single website. No imports so the SQL can be
 // exercised directly against Postgres (see scripts/test-retention.sh).
 //
@@ -93,6 +95,19 @@ export async function runRetention(
     )) as { count: number }[];
 
     counts[table] = count;
+  }
+
+  // Country-only sites: clear any region or city kept before the rule (all ages).
+  if (COUNTRY_ONLY_WEBSITES.has(websiteId)) {
+    const where = `website_id = $1::uuid and (region is not null or city is not null)`;
+    const [{ count }] = (await tx.$queryRawUnsafe(
+      write
+        ? `with d as (update session set region = null, city = null where ${where} returning 1) select count(*)::int as count from d`
+        : `select count(*)::int as count from session where ${where}`,
+      websiteId,
+    )) as { count: number }[];
+
+    counts.session_geo_cleared = count;
   }
 
   return { websiteId, months: RETENTION_MONTHS, cutoff, write, counts };
