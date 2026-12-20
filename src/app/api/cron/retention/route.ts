@@ -4,7 +4,7 @@ import { badRequest, json, serverError, serviceUnavailable, unauthorized } from 
 import { RETENTION_SITES, type RetentionExecutor, runRetention } from '@/lib/retention';
 
 // Scheduled purge of visit data older than 25 months, one allowed site per call.
-// ?site=regitex (default) or ?site=secr. Any other value is refused.
+// ?site=regitex (default), ?site=secr or ?site=gb. Any other value is refused.
 // Dry run by default (counts only). Deletes only with ?mode=write.
 // Secret: Authorization: Bearer <RETENTION_SECRET> (preferred) or ?secret=<RETENTION_SECRET>.
 

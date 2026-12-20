@@ -21,6 +21,13 @@ test('accepts the SECR website', async () => {
   ).resolves.toBeDefined();
 });
 
+test('accepts the genevievebergeron.ca website', async () => {
+  const tx = { $queryRawUnsafe: async () => [{ count: 0 }], $executeRawUnsafe: async () => 0 };
+  await expect(
+    runRetention(tx, { websiteId: '115d7df9-da81-4dda-ab6f-aefd3104030c', write: false }),
+  ).resolves.toBeDefined();
+});
+
 test('refuses any other website', async () => {
   const tx = executor();
 

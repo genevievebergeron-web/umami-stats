@@ -66,6 +66,15 @@ test('site=secr targets only the SECR website', async () => {
   });
 });
 
+test('site=gb targets only the genevievebergeron.ca website', async () => {
+  expect((await call(`?secret=${SECRET}&site=gb`)).status).toBe(200);
+  expect(mocks.runRetention).toHaveBeenCalledWith('tx', {
+    websiteId: '115d7df9-da81-4dda-ab6f-aefd3104030c',
+    write: false,
+    schema: null,
+  });
+});
+
 test('refuses an unknown site without touching the database', async () => {
   for (const site of ['other', 'constructor', '__proto__', '']) {
     expect((await call(`?secret=${SECRET}&site=${site}`)).status).toBe(400);

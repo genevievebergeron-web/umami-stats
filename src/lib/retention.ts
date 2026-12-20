@@ -13,10 +13,14 @@ export const RETENTION_WEBSITE_ID = '352a3bc1-e204-45e8-b23e-ec2bc50a2b3d';
 // SECR-AFPC (secr-afpc.ca). Enable its cron only once the SECR has agreed in writing.
 export const RETENTION_SECR_WEBSITE_ID = 'ca963704-5f6c-4326-8828-8ee75e182afb';
 
+// genevievebergeron.ca. Own site, 25 months like Régitex (decision of 2026-12-20).
+export const RETENTION_GB_WEBSITE_ID = '115d7df9-da81-4dda-ab6f-aefd3104030c';
+
 // The only websites this purge may touch, by short name for the route's ?site= parameter.
 export const RETENTION_SITES: Record<string, string> = {
   regitex: RETENTION_WEBSITE_ID,
   secr: RETENTION_SECR_WEBSITE_ID,
+  gb: RETENTION_GB_WEBSITE_ID,
 };
 
 const OLD = `website_id = $1::uuid and created_at < $2::timestamptz`;
